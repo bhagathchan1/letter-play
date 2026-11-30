@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Letter Play – ABC & అఆ</title>
+<style>
+  :root { --bg:#fff7e0; --ink:#3b2f63; --accent:#ff6b6b; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--ink);
+    font-family:"Nunito","Noto Sans Telugu","Gautami","Telugu Sangam MN",system-ui,sans-serif; overflow:hidden; }
+  body { display:flex; flex-direction:column; }
+  header { display:flex; gap:12px; justify-content:center; padding:12px; }
+  header button { font-size:28px; font-weight:800; border:4px solid var(--ink); border-radius:20px;
+    padding:6px 28px; background:#fff; color:var(--ink); cursor:pointer; }
+  header button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  #track { flex:1; display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; min-height:0; }
+  #track::-webkit-scrollbar { display:none; }
+  .card { flex:0 0 100%; scroll-snap-align:center; scroll-snap-stop:always; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:10px; padding:0 8px; }
+  .pic { display:flex; align-items:center; gap:14px; background:#fff; border-radius:24px; padding:6px 20px;
+    border:none; font:inherit; color:inherit; cursor:pointer; box-shadow:0 4px 0 #0002; }
+  .pic .e { font-size:clamp(36px,8vh,64px); }
+  .pic .w { font-size:clamp(22px,4.5vh,36px); font-weight:800; }
+  .board { position:relative; background:#fff; border-radius:32px; box-shadow:0 6px 0 #0002; }
+  .board canvas { position:absolute; inset:0; width:100%; height:100%; border-radius:32px; }
+  .board .draw { touch-action:none; cursor:crosshair; }
+  .tools { display:flex; gap:16px; align-items:center; }
+  .tools button { font-size:clamp(24px,5vh,36px); border:none; border-radius:50%; width:clamp(48px,9vh,68px);
+    height:clamp(48px,9vh,68px); background:#fff; cursor:pointer; box-shadow:0 4px 0 #0002; font-weight:800; color:var(--ink); }
+  .stars { font-size:clamp(24px,5vh,36px); min-width:60px; text-align:center; }
+  .nav { position:fixed; top:50%; transform:translateY(-50%); font-size:34px; border:none; width:52px; height:52px;
+    border-radius:50%; background:#ffffffcc; cursor:pointer; box-shadow:0 3px 0 #0002; color:var(--ink); z-index:5; }
+  #prev { left:6px } #next { right:6px }
+  @media (max-width:520px){ .nav{ top:auto; bottom:14px; transform:none } #prev{left:10px} #next{right:10px} }
+  .pop { position:fixed; inset:0; pointer-events:none; display:flex; align-items:center; justify-content:center;
+    font-size:min(40vw,200px); animation:pop 1s ease-out forwards; z-index:9; }
+  @keyframes pop { 0%{transform:scale(.2);opacity:0} 30%{transform:scale(1.2);opacity:1} 100%{transform:scale(1) translateY(-40px);opacity:0} }
+</style>
+</head>
+<body>
+<header>
+  <button id="bEn" class="on">ABC</button>
+  <button id="bTe">అఆఇ</button>
+</header>
+<div id="track"></div>
+<button class="nav" id="prev" aria-label="Previous">◀</button>
+<button class="nav" id="next" aria-label="Next">▶</button>
+
+<script>
+const EN = {
+  A:["🍎","Apple"],B:["⚽","Ball"],C:["🐱","Cat"],D:["🐶","Dog"],E:["🐘","Elephant"],F:["🐟","Fish"],
+  G:["🍇","Grapes"],H:["🏠","House"],I:["🍦","Ice cream"],J:["🧃","Juice"],K:["🪁","Kite"],L:["🦁","Lion"],
+  M:["🌙","Moon"],N:["👃","Nose"],O:["🍊","Orange"],P:["🦜","Parrot"],Q:["👑","Queen"],R:["🌈","Rainbow"],
+  S:["☀️","Sun"],T:["🌳","Tree"],U:["☂️","Umbrella"],V:["🎻","Violin"],W:["🐋","Whale"],X:["🎹","Xylophone"],
+  Y:["🪀","Yo-yo"],Z:["🦓","Zebra"]
+};
+// Telugu: [letter, emoji, word, English hint]. Empty emoji = letter only.
+const TE = [
+  ["అ","👩","అమ్మ"],["ఆ","🐄","ఆవు"],["ఇ","🏠","ఇల్లు"],["ఈ","🪰","ఈగ"],["ఉ","🐿️","ఉడుత"],["ఊ","",""],
+  ["ఎ","🐭","ఎలుక"],["ఏ","🐘","ఏనుగు"],["ఐ","🧊","ఐస్"],["ఒ","🐪","ఒంటె"],["ఓ","🚢","ఓడ"],["ఔ","💊","ఔషధం"],
+  ["క","🐦","కాకి"],["ఖ","🗡️","ఖడ్గం"],["గ","🐴","గుర్రం"],["ఘ","🔔","ఘంట"],["చ","🐟","చేప"],["ఛ","☂️","ఛత్రి"],
+  ["జ","🚩","జెండా"],["ట","🍅","టమాటా"],["డ","💰","డబ్బు"],["త","🐢","తాబేలు"],["ద","🪔","దీపం"],["ధ","🏹","ధనుస్సు"],
+  ["న","🦊","నక్క"],["ప","🐱","పిల్లి"],["ఫ","🍎","ఫలం"],["బ","⚽","బంతి"],["భ","🌍","భూమి"],["మ","🥭","మామిడి"],
+  ["య","⚙️","యంత్రం"],["ర","🚆","రైలు"],["ల","🍬","లడ్డు"],["వ","🕸️","వల"],["శ","🐚","శంఖం"],["స","🦁","సింహం"],["హ","🦢","హంస"]
+];
+
+const COLORS = ["#ff6b6b","#4dabf7","#51cf66","#ffa94d","#cc5de8","#20c997"];
+const track = document.getElementById("track");
+let lang = "en", cards = [], cur = 0;
+let done = {};
+try { done = JSON.parse(localStorage.getItem("lp-done") || "{}"); } catch (e) {}
+
+function speak(text, l) {
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = l === "te" ? "te-IN" : "en-US"; u.rate = .8; u.pitch = 1.3;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+function beep() {
+  try {
+    const a = new (window.AudioContext || window.webkitAudioContext)();
+    [523, 659, 784, 1047].forEach((f, i) => {
+      const o = a.createOscillator(), g = a.createGain();
+      o.frequency.value = f; o.connect(g); g.connect(a.destination);
+      g.gain.setValueAtTime(.15, a.currentTime + i * .12); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + i * .12 + .2);
+      o.start(a.currentTime + i * .12); o.stop(a.currentTime + i * .12 + .2);
+    });
+  } catch (e) {}
+}
+function celebrate() {
+  beep();
+  const p = document.createElement("div");
+  p.className = "pop"; p.textContent = ["⭐","🌟","🎉","🎈"][Math.floor(Math.random() * 4)];
+  document.body.appendChild(p); setTimeout(() => p.remove(), 1000);
+}
+
+function items() {
+  return lang === "en"
+    ? Object.entries(EN).map(([L, [e, w]]) => ({ key: "en" + L, ch: L, emoji: e, word: w, say: L + "! " + w, cased: true }))
+    : TE.map(([ch, e, w]) => ({ key: "te" + ch, ch, emoji: e, word: w, say: w || ch, cased: false }));
+}
+
+function build() {
+  track.innerHTML = ""; cards = [];
+  const size = Math.floor(Math.min(innerWidth - 24, innerHeight * 0.52, 520));
+  items().forEach(it => track.appendChild(makeCard(it, size)));
+  track.scrollLeft = 0; cur = 0;
+}
+
+function makeCard(it, size) {
+  const card = document.createElement("section"); card.className = "card";
+  if (it.emoji) {
+    const pic = document.createElement("button"); pic.className = "pic";
+    pic.innerHTML = `<span class="e">${it.emoji}</span><span class="w">${it.word}</span>`;
+    pic.onclick = () => speak(it.say, lang);
+    card.appendChild(pic);
+  } else {
+    const pic = document.createElement("button"); pic.className = "pic";
+    pic.innerHTML = `<span class="e">🔊</span>`; pic.onclick = () => speak(it.ch, lang);
+    card.appendChild(pic);
+  }
+  const board = document.createElement("div"); board.className = "board";
+  board.style.width = board.style.height = size + "px";
+  const bg = document.createElement("canvas"), draw = document.createElement("canvas");
+  draw.className = "draw"; board.append(bg, draw); card.appendChild(board);
+
+  const tools = document.createElement("div"); tools.className = "tools";
+  const clear = btn("🧽"), say = btn("🔊"), stars = document.createElement("div"); stars.className = "stars";
+  tools.append(clear, say);
+  if (it.cased) { var caseBtn = btn("Aa"); tools.append(caseBtn); }
+  tools.append(stars); card.appendChild(tools);
+  stars.textContent = done[it.key] ? "⭐".repeat(Math.min(done[it.key], 3)) : "";
+
+  // canvases
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  [bg, draw].forEach(c => { c.width = c.height = size * dpr; });
+  const g = draw.getContext("2d"), gb = bg.getContext("2d");
+  g.scale(dpr, dpr);
+  const M = 96, mask = document.createElement("canvas"); mask.width = mask.height = M;
+  const mg = mask.getContext("2d"), strokes = document.createElement("canvas"); strokes.width = strokes.height = M;
+  const sg = strokes.getContext("2d");
+  let lower = false, covered = false, color = COLORS[0], ci = 0;
+
+  function glyph() { return it.cased && lower ? it.ch.toLowerCase() : it.ch; }
+  function paintGhost() {
+    const ch = glyph();
+    const font = px => `800 ${px}px "Nunito","Noto Sans Telugu","Gautami","Telugu Sangam MN",system-ui,sans-serif`;
+    gb.clearRect(0, 0, bg.width, bg.height); gb.save(); gb.scale(dpr, dpr);
+    gb.font = font(size * .8); gb.textAlign = "center"; gb.textBaseline = "alphabetic";
+    // centre using measured bounds
+    const m = gb.measureText(ch), asc = m.actualBoundingBoxAscent, desc = m.actualBoundingBoxDescent;
+    const y = size / 2 + (asc - desc) / 2;
+    gb.fillStyle = "#e4e0f2"; gb.fillText(ch, size / 2, y);
+    gb.lineWidth = 3; gb.setLineDash([12, 10]); gb.strokeStyle = "#a99fd6"; gb.strokeText(ch, size / 2, y);
+    gb.restore();
+    // mask at low res
+    mg.clearRect(0, 0, M, M); mg.save(); mg.scale(M / size, M / size);
+    mg.font = font(size * .8); mg.textAlign = "center"; mg.textBaseline = "alphabetic"; mg.fillStyle = "#000"; mg.fillText(ch, size / 2, y);
+    mg.restore();
+  }
+  function reset() { g.clearRect(0, 0, size, size); sg.clearRect(0, 0, M, M); covered = false; }
+  function coverage() {
+    const a = mg.getImageData(0, 0, M, M).data, b = sg.getImageData(0, 0, M, M).data;
+    let tot = 0, hit = 0;
+    for (let i = 3; i < a.length; i += 4) if (a[i] > 100) { tot++; if (b[i] > 100) hit++; }
+    return tot ? hit / tot : 0;
+  }
+
+  let last = null;
+  const pos = e => { const r = draw.getBoundingClientRect(); return [(e.clientX - r.left) * size / r.width, (e.clientY - r.top) * size / r.height]; };
+  function seg(a, b) {
+    g.strokeStyle = color; g.lineWidth = size * .075; g.lineCap = g.lineJoin = "round";
+    g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
+    const k = M / size; sg.strokeStyle = "#000"; sg.lineWidth = size * .075 * k; sg.lineCap = sg.lineJoin = "round";
+    sg.beginPath(); sg.moveTo(a[0] * k, a[1] * k); sg.lineTo(b[0] * k, b[1] * k); sg.stroke();
+  }
+  draw.addEventListener("pointerdown", e => { draw.setPointerCapture(e.pointerId); last = pos(e); seg(last, last); });
+  draw.addEventListener("pointermove", e => { if (!last) return; const p = pos(e); seg(last, p); last = p; });
+  const end = () => {
+    if (!last) return; last = null;
+    ci = (ci + 1) % COLORS.length; color = COLORS[ci];
+    if (!covered && coverage() > .6) {
+      covered = true; done[it.key] = (done[it.key] || 0) + 1;
+      try { localStorage.setItem("lp-done", JSON.stringify(done)); } catch (e) {}
+      stars.textContent = "⭐".repeat(Math.min(done[it.key], 3));
+      celebrate(); speak(it.say, lang);
+    }
+  };
+  draw.addEventListener("pointerup", end); draw.addEventListener("pointercancel", end);
+  clear.onclick = reset; say.onclick = () => speak(it.say, lang);
+  if (caseBtn) caseBtn.onclick = () => { lower = !lower; caseBtn.textContent = lower ? "AA" : "Aa"; reset(); paintGhost(); };
+
+  paintGhost();
+  // repaint once fonts are ready
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(paintGhost);
+  cards.push(card);
+  return card;
+}
+function btn(t) { const b = document.createElement("button"); b.textContent = t; return b; }
+
+function go(i) {
+  cur = Math.max(0, Math.min(cards.length - 1, i));
+  track.scrollTo({ left: cur * track.clientWidth, behavior: "smooth" });
+}
+track.addEventListener("scroll", () => {
+  const i = Math.round(track.scrollLeft / track.clientWidth);
+  if (i !== cur) { cur = i; speakCard(); }
+}, { passive: true });
+let t; function speakCard() { clearTimeout(t); t = setTimeout(() => { const it = items()[cur]; if (it) speak(it.say, lang); }, 350); }
+
+document.getElementById("prev").onclick = () => go(cur - 1);
+document.getElementById("next").onclick = () => go(cur + 1);
+function setLang(l) {
+  lang = l; bEn.classList.toggle("on", l === "en"); bTe.classList.toggle("on", l === "te"); build();
+}
+bEn.onclick = () => setLang("en"); bTe.onclick = () => setLang("te");
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(build, 300); });
+build();
+</script>
+</body>
+</html>
