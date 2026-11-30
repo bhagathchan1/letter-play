@@ -5,47 +5,58 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Letter Play – ABC & అఆ</title>
 <style>
-  :root { --bg:#fff7e0; --ink:#3b2f63; --accent:#ff6b6b; }
+  :root { --ink:#f4efe4; --gold:#d9b25f; --gold2:#f3dc9a; --paper:#fffaf0; --glass:rgba(255,255,255,.08); --line:rgba(217,178,95,.45); }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; }
-  html,body { margin:0; height:100%; background:var(--bg); color:var(--ink);
-    font-family:"Nunito","Noto Sans Telugu","Gautami","Telugu Sangam MN",system-ui,sans-serif; overflow:hidden; }
-  body { display:flex; flex-direction:column; }
-  header { display:flex; gap:12px; justify-content:center; padding:12px; }
-  header button { font-size:28px; font-weight:800; border:4px solid var(--ink); border-radius:20px;
-    padding:6px 28px; background:#fff; color:var(--ink); cursor:pointer; }
-  header button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  html,body { margin:0; height:100%; color:var(--ink); overflow:hidden;
+    font-family:ui-rounded,"SF Pro Rounded","Nunito","Noto Sans Telugu","Gautami","Telugu Sangam MN",system-ui,sans-serif; }
+  body { display:flex; flex-direction:column;
+    background:radial-gradient(120% 80% at 50% 0%,#2e2a5e 0%,#1a1838 45%,#0d0c20 100%); }
+  header { display:flex; justify-content:center; padding:16px 12px 6px; }
+  .seg { display:flex; padding:5px; gap:4px; border-radius:999px; background:var(--glass); border:1px solid var(--line);
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
+  header button { font:inherit; font-size:20px; font-weight:700; letter-spacing:.06em; border:none; border-radius:999px;
+    padding:9px 28px; background:transparent; color:var(--ink); cursor:pointer; transition:.25s; }
+  header button.on { background:linear-gradient(135deg,var(--gold2),var(--gold)); color:#2a2352; box-shadow:0 4px 14px #d9b25f55; }
   #track { flex:1; display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; min-height:0; }
   #track::-webkit-scrollbar { display:none; }
   .card { flex:0 0 100%; scroll-snap-align:center; scroll-snap-stop:always; display:flex; flex-direction:column;
-    align-items:center; justify-content:center; gap:10px; padding:0 8px; }
-  .pic { display:flex; align-items:center; gap:14px; background:#fff; border-radius:24px; padding:6px 20px;
-    border:none; font:inherit; color:inherit; cursor:pointer; box-shadow:0 4px 0 #0002; }
-  .pic .e { font-size:clamp(36px,8vh,64px); }
-  .pic .w { font-size:clamp(22px,4.5vh,36px); font-weight:800; }
-  .board { position:relative; background:#fff; border-radius:32px; box-shadow:0 6px 0 #0002; }
-  .board canvas { position:absolute; inset:0; width:100%; height:100%; border-radius:32px; }
+    align-items:center; justify-content:center; gap:14px; padding:0 8px; }
+  .pic { display:flex; align-items:center; gap:14px; background:var(--glass); border-radius:999px; padding:6px 26px 6px 16px;
+    border:1px solid var(--line); font:inherit; color:var(--ink); cursor:pointer; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    transition:transform .15s; }
+  .pic:active { transform:scale(.96); }
+  .pic .e { font-size:clamp(34px,7.5vh,60px); }
+  .pic .w { font-size:clamp(20px,4.2vh,34px); font-weight:700; letter-spacing:.03em; }
+  .board { position:relative; background:linear-gradient(160deg,#fffdf7,#f6eedb); border-radius:36px;
+    border:2px solid var(--gold); box-shadow:0 0 0 6px rgba(217,178,95,.15),0 24px 50px rgba(0,0,0,.55),inset 0 2px 0 #fff; }
+  .board canvas { position:absolute; inset:0; width:100%; height:100%; border-radius:36px; }
   .board .draw { touch-action:none; cursor:crosshair; }
   .tools { display:flex; gap:16px; align-items:center; }
-  .tools button { font-size:clamp(24px,5vh,36px); border:none; border-radius:50%; width:clamp(48px,9vh,68px);
-    height:clamp(48px,9vh,68px); background:#fff; cursor:pointer; box-shadow:0 4px 0 #0002; font-weight:800; color:var(--ink); }
-  .stars { font-size:clamp(24px,5vh,36px); min-width:60px; text-align:center; }
-  .nav { position:fixed; top:50%; transform:translateY(-50%); font-size:34px; border:none; width:52px; height:52px;
-    border-radius:50%; background:#ffffffcc; cursor:pointer; box-shadow:0 3px 0 #0002; color:var(--ink); z-index:5; }
-  #prev { left:6px } #next { right:6px }
-  @media (max-width:520px){ .nav{ top:auto; bottom:14px; transform:none } #prev{left:10px} #next{right:10px} }
+  .tools button { font:inherit; font-size:clamp(20px,4.2vh,30px); font-weight:700; border-radius:50%; width:clamp(48px,8.5vh,64px);
+    height:clamp(48px,8.5vh,64px); background:var(--glass); border:1px solid var(--line); color:var(--gold2); cursor:pointer;
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); transition:transform .15s; }
+  .tools button:active { transform:scale(.92); }
+  .stars { font-size:clamp(22px,4.5vh,32px); min-width:64px; text-align:center; filter:drop-shadow(0 0 8px #f3dc9a88); }
+  .nav { position:fixed; top:50%; transform:translateY(-50%); font-size:30px; line-height:1; padding:0 0 4px; border-radius:50%; width:52px; height:52px;
+    background:var(--glass); border:1px solid var(--line); color:var(--gold2); cursor:pointer; z-index:5;
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
+  #prev { left:8px } #next { right:8px }
+  #count { text-align:center; padding:0 0 14px; font-size:14px; letter-spacing:.2em; color:var(--gold); font-weight:700; }
+  @media (max-width:520px){ .nav{ top:auto; bottom:6px; transform:none; width:44px; height:44px } #prev{left:14px} #next{right:14px} }
   .pop { position:fixed; inset:0; pointer-events:none; display:flex; align-items:center; justify-content:center;
-    font-size:min(40vw,200px); animation:pop 1s ease-out forwards; z-index:9; }
+    font-size:min(40vw,200px); animation:pop 1s ease-out forwards; z-index:9; filter:drop-shadow(0 0 30px #f3dc9a); }
   @keyframes pop { 0%{transform:scale(.2);opacity:0} 30%{transform:scale(1.2);opacity:1} 100%{transform:scale(1) translateY(-40px);opacity:0} }
 </style>
 </head>
 <body>
-<header>
+<header><div class="seg">
   <button id="bEn" class="on">ABC</button>
   <button id="bTe">అఆఇ</button>
-</header>
+</div></header>
 <div id="track"></div>
-<button class="nav" id="prev" aria-label="Previous">◀</button>
-<button class="nav" id="next" aria-label="Next">▶</button>
+<div id="count"></div>
+<button class="nav" id="prev" aria-label="Previous">‹</button>
+<button class="nav" id="next" aria-label="Next">›</button>
 
 <script>
 const EN = {
@@ -65,7 +76,7 @@ const TE = [
   ["య","⚙️","యంత్రం"],["ర","🚆","రైలు"],["ల","🍬","లడ్డు"],["వ","🕸️","వల"],["శ","🐚","శంఖం"],["స","🦁","సింహం"],["హ","🦢","హంస"]
 ];
 
-const COLORS = ["#ff6b6b","#4dabf7","#51cf66","#ffa94d","#cc5de8","#20c997"];
+const COLORS = ["#d94f70","#3b6fd9","#1fa67a","#e08a1e","#7c4dcc","#0e9bb5"];
 const track = document.getElementById("track");
 let lang = "en", cards = [], cur = 0;
 let done = {};
@@ -107,7 +118,7 @@ function build() {
   track.innerHTML = ""; cards = [];
   const size = Math.floor(Math.min(innerWidth - 24, innerHeight * 0.52, 520));
   items().forEach(it => track.appendChild(makeCard(it, size)));
-  track.scrollLeft = 0; cur = 0;
+  track.scrollLeft = 0; cur = 0; updCount();
 }
 
 function makeCard(it, size) {
@@ -153,8 +164,8 @@ function makeCard(it, size) {
     // centre using measured bounds
     const m = gb.measureText(ch), asc = m.actualBoundingBoxAscent, desc = m.actualBoundingBoxDescent;
     const y = size / 2 + (asc - desc) / 2;
-    gb.fillStyle = "#e4e0f2"; gb.fillText(ch, size / 2, y);
-    gb.lineWidth = 3; gb.setLineDash([12, 10]); gb.strokeStyle = "#a99fd6"; gb.strokeText(ch, size / 2, y);
+    gb.fillStyle = "#efe5cc"; gb.fillText(ch, size / 2, y);
+    gb.lineWidth = 3; gb.setLineDash([12, 10]); gb.strokeStyle = "#c9a24a"; gb.strokeText(ch, size / 2, y);
     gb.restore();
     // mask at low res
     mg.clearRect(0, 0, M, M); mg.save(); mg.scale(M / size, M / size);
@@ -201,13 +212,14 @@ function makeCard(it, size) {
 }
 function btn(t) { const b = document.createElement("button"); b.textContent = t; return b; }
 
+function updCount(){ document.getElementById("count").textContent = (cur+1)+" / "+cards.length; }
 function go(i) {
   cur = Math.max(0, Math.min(cards.length - 1, i));
   track.scrollTo({ left: cur * track.clientWidth, behavior: "smooth" });
 }
 track.addEventListener("scroll", () => {
   const i = Math.round(track.scrollLeft / track.clientWidth);
-  if (i !== cur) { cur = i; speakCard(); }
+  if (i !== cur) { cur = i; updCount(); speakCard(); }
 }, { passive: true });
 let t; function speakCard() { clearTimeout(t); t = setTimeout(() => { const it = items()[cur]; if (it) speak(it.say, lang); }, 350); }
 
